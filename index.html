@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>年れいざんバトル キュー VS ハイドラ</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{color-scheme:light}
+body{font-family:-apple-system,"Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;background:#1b2452;color:#222;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:10px}
+#app{width:100%;max-width:480px;background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 14px 40px rgba(0,0,0,.4)}
+.screen{display:none}
+.screen.on{display:block}
+
+/* ---- START ---- */
+#start{background:linear-gradient(160deg,#6a3a8f,#2a4a8f);color:#fff;text-align:center;padding:40px 24px}
+#start h1{font-size:26px;line-height:1.4;margin-bottom:6px;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+#start .vs{font-size:18px;opacity:.9;margin-bottom:24px}
+.startchars{display:flex;justify-content:center;align-items:center;gap:14px;margin-bottom:26px}
+.startchars svg{filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}
+.vsbadge{font-size:22px;font-weight:800;color:#ffd84d;text-shadow:0 2px 0 #b25c00}
+.bob{animation:bob 1.6s ease-in-out infinite}
+.bob2{animation:bob 1.6s ease-in-out infinite .5s}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.btn{font-family:inherit;border:none;cursor:pointer;font-weight:800;border-radius:14px;padding:15px 22px;font-size:18px;transition:transform .08s}
+.btn:active{transform:scale(.95)}
+.btn-main{background:#ffd84d;color:#7a4a00;box-shadow:0 5px 0 #c79a1f}
+.btn-main:active{box-shadow:0 2px 0 #c79a1f;transform:translateY(3px) scale(.99)}
+#start p.note{font-size:13px;opacity:.85;margin-top:18px;line-height:1.7}
+
+/* ---- BATTLE ---- */
+#battle{position:relative;background:linear-gradient(170deg,#cfe6ff,#e9d9ff)}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:30}
+.bf{animation:bf .5s ease-out}
+@keyframes bf{0%{opacity:.85}100%{opacity:0}}
+.enemy-row,.hero-row{display:flex;align-items:center;gap:10px;padding:12px 16px}
+.enemy-row{justify-content:flex-end}
+.fighter{position:relative;width:96px;height:96px;display:flex;align-items:center;justify-content:center}
+.hp-wrap{flex:1;max-width:230px}
+.hp-name{display:flex;justify-content:space-between;font-size:14px;font-weight:700;margin-bottom:3px;color:#2a2a4a}
+.hp-name small{font-weight:600;color:#6a6a8a}
+.hp-bar{height:15px;background:#fff;border:2px solid #2a2a4a;border-radius:9px;overflow:hidden}
+.hp-fill{height:100%;width:100%;background:#46c46a;border-radius:7px;transition:width .45s ease,background .45s}
+.idle{animation:bob 1.8s ease-in-out infinite}
+.idle2{animation:bob 1.8s ease-in-out infinite .6s}
+.lunge-r{animation:lungeR .4s ease}
+.lunge-l{animation:lungeL .4s ease}
+@keyframes lungeR{0%,100%{transform:translateX(0)}40%{transform:translateX(60px)}}
+@keyframes lungeL{0%,100%{transform:translateX(0)}40%{transform:translateX(-60px)}}
+.hurt{animation:hurt .4s}
+@keyframes hurt{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px) rotate(-4deg)}60%{transform:translateX(8px) rotate(4deg)}}
+.flashw{animation:flashw .4s}
+@keyframes flashw{0%,100%{filter:none}40%{filter:brightness(2.4) saturate(.4)}}
+.dmg{position:absolute;left:50%;top:-4px;transform:translateX(-50%);font-weight:900;pointer-events:none;z-index:20;text-shadow:0 2px 2px rgba(0,0,0,.3)}
+.dmgfly{animation:dmgfly 1s forwards}
+@keyframes dmgfly{0%{transform:translate(-50%,0);opacity:1}100%{transform:translate(-50%,-50px);opacity:0}}
+.particle{position:absolute;left:50%;top:50%;width:9px;height:9px;border-radius:50%;pointer-events:none;z-index:20}
+.pfly{animation:pfly .7s forwards}
+@keyframes pfly{0%{transform:translate(-50%,-50%);opacity:1}100%{transform:translate(var(--dx),var(--dy));opacity:0}}
+
+#qbox{background:#fff;margin:6px 14px;border:2px solid #2a2a4a;border-radius:14px;padding:14px;font-size:16px;line-height:1.7;min-height:60px;color:#222}
+#qbox .tough{display:inline-block;background:#ffe0d6;color:#a13818;font-weight:800;border-radius:8px;padding:1px 8px;font-size:13px;margin-bottom:4px}
+.controls{padding:4px 14px 16px}
+.answer-row{display:flex;gap:8px;margin-bottom:8px}
+#ans{flex:1;font-family:inherit;font-size:20px;text-align:center;font-weight:700;border:2px solid #2a2a4a;border-radius:12px;padding:11px;min-width:0}
+.btn-atk{background:#ff6b5e;color:#fff;box-shadow:0 4px 0 #c23b30}
+.btn-atk:active{box-shadow:0 1px 0 #c23b30;transform:translateY(3px) scale(.99)}
+.btn-hint{width:100%;background:#ffe48a;color:#7a5800;box-shadow:0 4px 0 #cda428}
+.btn-hint:active{box-shadow:0 1px 0 #cda428;transform:translateY(3px) scale(.99)}
+#fb{font-size:14px;line-height:1.7;min-height:24px;margin-top:10px;color:#333}
+.ok{color:#1e9e4a;font-weight:800}
+.ng{color:#d23b30;font-weight:800}
+.streak{display:inline-block;background:#fff2c4;color:#9a6a00;border-radius:8px;padding:1px 8px;font-weight:800;font-size:13px;margin-left:6px}
+
+/* ---- END ---- */
+#end{text-align:center;padding:40px 24px;color:#fff}
+#end.win{background:linear-gradient(160deg,#1f9e57,#0f6e8f)}
+#end.lose{background:linear-gradient(160deg,#7a3a5a,#3a2a6a)}
+#end h2{font-size:28px;margin-bottom:10px;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+#end p{font-size:16px;opacity:.95;margin-bottom:24px;line-height:1.7}
+.endface{margin-bottom:18px}
+
+.mute{position:absolute;top:10px;left:10px;z-index:31;background:rgba(255,255,255,.85);border:none;border-radius:10px;width:38px;height:38px;font-size:18px;cursor:pointer}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- START SCREEN -->
+  <section id="start" class="screen on">
+    <h1>年れいざんバトル</h1>
+    <div class="vs">キュー <span style="color:#ffd84d">VS</span> ハイドラ</div>
+    <div class="startchars">
+      <span class="bob" id="cue-start"></span>
+      <span class="vsbadge">VS</span>
+      <span class="bob2" id="hydra-start"></span>
+    </div>
+    <button class="btn btn-main" id="startBtn">▶ スタート！</button>
+    <p class="note">もんだいに せいかいすると キューがこうげき！<br>まちがえると ハイドラの はんげき！<br>ハイドラのHPを ０にしたら かち🔥</p>
+  </section>
+
+  <!-- BATTLE SCREEN -->
+  <section id="battle" class="screen">
+    <button class="mute" id="muteBtn" title="おと">🔊</button>
+    <div id="flash"></div>
+    <div class="enemy-row">
+      <div class="hp-wrap">
+        <div class="hp-name"><span>ハイドラ <small>てき</small></span><span id="hy-txt">100/100</span></div>
+        <div class="hp-bar"><div class="hp-fill" id="hy-fill"></div></div>
+      </div>
+      <div class="fighter idle2" id="hy-fig"></div>
+    </div>
+    <div class="hero-row">
+      <div class="fighter idle" id="cue-fig"></div>
+      <div class="hp-wrap">
+        <div class="hp-name"><span>キュー <small>きみ</small></span><span id="cue-txt">100/100</span></div>
+        <div class="hp-bar"><div class="hp-fill" id="cue-fill"></div></div>
+      </div>
+    </div>
+    <div id="qbox"></div>
+    <div class="controls">
+      <div class="answer-row">
+        <input type="number" id="ans" placeholder="こたえ" inputmode="numeric">
+        <button class="btn btn-atk" id="atkBtn">こうげき！</button>
+      </div>
+      <button class="btn btn-hint" id="hintBtn">💡 ヒントをみる</button>
+      <div id="fb"></div>
+    </div>
+  </section>
+
+  <!-- END SCREEN -->
+  <section id="end" class="screen">
+    <div class="endface" id="end-face"></div>
+    <h2 id="end-title"></h2>
+    <p id="end-msg"></p>
+    <button class="btn btn-main" id="againBtn">🔄 もう一回バトル</button>
+  </section>
+
+</div>
+
+<script>
+/* ===== SVG sprites ===== */
+const CUE_SVG='<svg width="86" height="86" viewBox="0 0 80 80"><g stroke-linecap="round" stroke-width="6" fill="none"><path d="M58 46 C70 40 72 26 66 18" stroke="#ff5d5d"/><path d="M58 52 C69 48 73 34 67 26" stroke="#ffb02e"/><path d="M59 58 C68 55 71 46 67 40" stroke="#5ec97a"/></g><ellipse cx="40" cy="46" rx="27" ry="25" fill="#7fd6e8"/><ellipse cx="40" cy="46" rx="18" ry="16" fill="#d7f4fb"/><circle cx="31" cy="42" r="8" fill="#fff"/><circle cx="49" cy="42" r="8" fill="#fff"/><circle cx="32" cy="44" r="4.5" fill="#2b3a55"/><circle cx="48" cy="44" r="4.5" fill="#2b3a55"/><path d="M33 54 Q40 62 47 54" fill="none" stroke="#2b3a55" stroke-width="2.5"/><circle cx="22" cy="52" r="4" fill="#ffb3c8" opacity=".8"/><circle cx="58" cy="52" r="4" fill="#ffb3c8" opacity=".8"/></svg>';
+const HYDRA_SVG='<svg width="90" height="90" viewBox="0 0 84 84"><path d="M42 70 C24 66 18 48 26 34 C18 40 12 56 16 70 Z" fill="#2f5638"/><path d="M42 16 C28 14 22 30 28 44 C32 58 42 66 42 66 C42 66 52 58 56 44 C62 30 56 14 42 16 Z" fill="#3c6e48"/><path d="M30 22 l-10 -10 l12 3 Z" fill="#2f5638"/><path d="M54 22 l10 -10 l-12 3 Z" fill="#2f5638"/><path d="M42 10 l-5 -8 l10 6 Z" fill="#2f5638"/><circle cx="34" cy="36" r="6" fill="#ff3b2f"/><circle cx="33" cy="35" r="2" fill="#ffe14d"/><circle cx="52" cy="38" r="5" fill="#ff3b2f"/><circle cx="51" cy="37" r="1.6" fill="#ffe14d"/><path d="M36 52 l4 6 l4 -6 Z" fill="#0f1a0c"/><g stroke="#efe6cf" stroke-width="1.6"><path d="M37 50 l1 6"/><path d="M43 50 l1 6"/></g></svg>';
+document.getElementById('cue-start').innerHTML=CUE_SVG;
+document.getElementById('hydra-start').innerHTML=HYDRA_SVG;
+document.getElementById('cue-fig').innerHTML=CUE_SVG;
+document.getElementById('hy-fig').innerHTML=HYDRA_SVG;
+
+/* ===== Sound (Web Audio) ===== */
+let AC=null, muted=false;
+function audio(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC;}
+function tone(freq,dur,type,vol,delay){const ac=audio();if(!ac||muted)return;const t=ac.currentTime+(delay||0);const o=ac.createOscillator(),g=ac.createGain();o.type=type||'square';o.frequency.value=freq;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||.2,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.start(t);o.stop(t+dur+.02);}
+function noise(dur,vol){const ac=audio();if(!ac||muted)return;const n=ac.sampleRate*dur,buf=ac.createBuffer(1,n,ac.sampleRate),d=buf.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2);const s=ac.createBufferSource();s.buffer=buf;const g=ac.createGain();g.gain.value=vol||.3;s.connect(g);g.connect(ac.destination);s.start();}
+const SFX={
+ tap:()=>tone(520,.08,'square',.15),
+ correct:()=>{[523,659,784,1047].forEach((f,i)=>tone(f,.18,'triangle',.22,i*.07));},
+ hit:()=>{noise(.18,.35);tone(180,.18,'sawtooth',.18);},
+ wrong:()=>{tone(300,.18,'sawtooth',.2,0);tone(200,.25,'sawtooth',.2,.12);},
+ special:()=>{[330,440,550,660,880,1100].forEach((f,i)=>tone(f,.22,'square',.2,i*.05));noise(.4,.3);},
+ win:()=>{[523,659,784,1047,1319].forEach((f,i)=>tone(f,.3,'triangle',.25,i*.12));},
+ lose:()=>{[440,392,330,262].forEach((f,i)=>tone(f,.35,'sine',.22,i*.18));}
+};
+
+/* ===== Game ===== */
+const S={cue:100,hy:100,over:false,busy:false,Q:null,streak:0};
+function el(id){return document.getElementById(id);}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));el(id).classList.add('on');}
+function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1));}
+function setHP(fill,txt,hp){const p=Math.max(0,hp);el(fill).style.width=p+'%';el(fill).style.background=p>50?'#46c46a':p>20?'#e8a51e':'#e0473d';el(txt).textContent=p+'/100';}
+function render(){setHP('cue-fill','cue-txt',S.cue);setHP('hy-fill','hy-txt',S.hy);}
+
+function newQ(){
+ const r=Math.random();let Q;
+ if(r<0.42){const small=rnd(3,9),diff=rnd(2,7),big=small+diff,years=rnd(1,9);
+  Q={ans:diff,dmg:18,tough:false,
+   txt:'いま おにいちゃんは <b>'+big+'さい</b>、いもうとは <b>'+small+'さい</b>。<br><b>'+years+'年後</b>、ふたりの 年の差は なんさい？',
+   hint:'年の差は ずっと かわらない！いまの差 '+big+'−'+small+'＝<b>'+diff+'</b>。だから '+years+'年後も <b>'+diff+'</b>さい。'};
+ }else if(r<0.74){const x=rnd(4,11),years=rnd(2,8),y=x+years;
+  Q={ans:years,dmg:18,tough:false,
+   txt:'キューは いま <b>'+x+'さい</b>。<br>なん年後に <b>'+y+'さい</b>に なる？',
+   hint:y+'−'+x+'＝<b>'+years+'</b> 年後。'};
+ }else{const k=rnd(2,3),years=rnd(1,5),cn=rnd(4,8),cf=cn+years,diff=cf*(k-1),bn=cn+diff;
+  Q={ans:years,dmg:30,tough:true,
+   txt:'<span class="tough">つよいもんだい！</span><br>いま おかあさんは <b>'+bn+'さい</b>、こどもは <b>'+cn+'さい</b>。<br>おかあさんが こどもの <b>'+k+'ばい</b>に なるのは なん年後？',
+   hint:'年の差 '+bn+'−'+cn+'＝<b>'+diff+'</b>。'+k+'ばいのとき 差はブロック'+(k-1)+'こ分。こどもは '+diff+'÷'+(k-1)+'＝<b>'+cf+'さい</b>。'+cf+'−'+cn+'＝<b>'+years+'年後</b>。'};
+ }
+ S.Q=Q;el('qbox').innerHTML=Q.txt;el('ans').value='';el('fb').innerHTML='';el('ans').focus();
+}
+
+function dmgNum(figId,val,big){const f=el(figId);const n=document.createElement('div');n.className='dmg dmgfly';n.textContent='-'+val;n.style.fontSize=(big?'32px':'22px');n.style.color=(figId==='hy-fig'?'#ff3b2f':'#d23b30');f.appendChild(n);setTimeout(()=>n.remove(),1000);}
+function burst(figId,colors){const f=el(figId);for(let i=0;i<14;i++){const p=document.createElement('span');p.className='particle pfly';const a=Math.random()*6.283,d=26+Math.random()*40;p.style.setProperty('--dx',(Math.cos(a)*d).toFixed(0)+'px');p.style.setProperty('--dy',(Math.sin(a)*d).toFixed(0)+'px');p.style.background=colors[i%colors.length];f.appendChild(p);setTimeout(()=>p.remove(),720);}}
+function anim(elm,cls){elm.classList.remove(cls);void elm.offsetWidth;elm.classList.add(cls);}
+function screenFlash(){anim(el('flash'),'bf');}
+
+function attack(){
+ if(S.over||S.busy||!S.Q)return;
+ const v=parseInt(el('ans').value,10);
+ if(isNaN(v)){el('fb').innerHTML='<span style="color:#888">すうじを いれてね</span>';return;}
+ S.busy=true;
+ if(v===S.Q.ans){
+  S.streak++;const dmg=S.Q.dmg+(S.streak>=3?6:0);S.hy-=dmg;
+  anim(el('cue-fig'),'lunge-r');
+  setTimeout(()=>{anim(el('hy-fig'),'hurt');anim(el('hy-fig'),'flashw');
+   if(S.Q.tough){SFX.special();screenFlash();burst('hy-fig',['#ff5d5d','#ffb02e','#ffe14d','#5ec97a','#4aa3ff','#9b6bff']);}
+   else{SFX.hit();burst('hy-fig',['#7fd6e8','#ffe14d','#ff9ec4']);}
+   dmgNum('hy-fig',dmg,S.Q.tough);render();
+  },200);
+  el('fb').innerHTML='<span class="ok">せいかい！キューのこうげき '+dmg+'ダメージ</span>'+(S.streak>=3?'<span class="streak">れんぞく'+S.streak+'！</span>':'');
+  setTimeout(()=>SFX.correct(),0);
+  if(S.hy-dmg<=0||S.hy<=0){setTimeout(()=>endGame(true),900);return;}
+ }else{
+  S.streak=0;const dmg=16;S.cue-=dmg;
+  setTimeout(()=>{anim(el('hy-fig'),'lunge-l');
+   setTimeout(()=>{anim(el('cue-fig'),'hurt');anim(el('cue-fig'),'flashw');SFX.hit();dmgNum('cue-fig',dmg,false);render();},200);
+  },100);
+  SFX.wrong();
+  el('fb').innerHTML='<span class="ng">ざんねん…こたえは '+S.Q.ans+'。ハイドラの はんげき '+dmg+'ダメージ</span><br><span style="color:#666;font-size:13px">'+S.Q.hint+'</span>';
+  if(S.cue-dmg<=0||S.cue<=0){setTimeout(()=>endGame(false),900);return;}
+ }
+ setTimeout(()=>{S.busy=false;newQ();},1700);
+}
+
+function hint(){SFX.tap();if(S.Q)el('fb').innerHTML='<span style="color:#7a5800">💡 '+S.Q.hint+'</span>';}
+
+function endGame(win){
+ S.over=true;
+ el('end').classList.remove('win','lose');el('end').classList.add(win?'win':'lose');
+ el('end-face').innerHTML=win?CUE_SVG:HYDRA_SVG;
+ el('end-title').textContent=win?'キューの かち！🎉':'まけちゃった…💧';
+ el('end-msg').textContent=win?'ハイドラを たおした！すごい！もう一回 やってみる？':'ハイドラは つよかった…ヒントを つかって もう一回 ちょうせん！';
+ win?SFX.win():SFX.lose();
+ show('end');
+}
+function reset(){S.cue=100;S.hy=100;S.over=false;S.busy=false;S.streak=0;render();newQ();show('battle');}
+
+el('startBtn').addEventListener('click',()=>{audio();SFX.tap();reset();});
+el('againBtn').addEventListener('click',()=>{SFX.tap();reset();});
+el('atkBtn').addEventListener('click',attack);
+el('hintBtn').addEventListener('click',hint);
+el('ans').addEventListener('keydown',e=>{if(e.key==='Enter')attack();});
+el('muteBtn').addEventListener('click',()=>{muted=!muted;el('muteBtn').textContent=muted?'🔇':'🔊';if(!muted)SFX.tap();});
+render();
+</script>
+</body>
+</html>
